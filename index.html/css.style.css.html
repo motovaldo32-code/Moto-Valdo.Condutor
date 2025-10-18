@@ -1,0 +1,176 @@
+/*
+ * Arquivo: style.css
+ * Tema: Moto Valdo Condutor
+ * Localização: Monte Alegre - Pará - Brasil
+ */
+
+/* Variáveis de Cores (Baseado no gradiente fornecido) */
+:root {
+    --color-primary-dark: #FF4500; /* Laranja/Vermelho escuro */
+    --color-primary-light: #FFD700; /* Amarelo/Ouro */
+    --color-background-start: #FF4500; /* Topo do gradiente (Vermelho/Laranja) */
+    --color-background-end: #FFD700; /* Base do gradiente (Amarelo) */
+    --color-text-light: #ffffff;
+    --color-text-dark: #333333;
+    --color-button: #007bff; /* Azul padrão para botões */
+    --color-button-hover: #0056b3;
+    --color-border: #ccc;
+    --color-success: #28a745;
+    --color-error: #dc3545;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    margin: 0;
+    padding: 0;
+    /* Aplica o gradiente como fundo principal */
+    background: linear-gradient(to bottom, var(--color-background-start), var(--color-background-end));
+    color: var(--color-text-dark);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start; /* Alinha no topo para formulários longos */
+    padding: 20px 0;
+}
+
+.container {
+    background-color: rgba(255, 255, 255, 0.95); /* Fundo branco semi-transparente */
+    padding: 30px;
+    border-radius: 15px;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+    width: 100%;
+    max-width: 500px; /* Limita a largura para melhor leitura */
+    box-sizing: border-box;
+}
+
+/* Estilo do Cabeçalho */
+.header {
+    text-align: center;
+    margin-bottom: 25px;
+    padding-bottom: 15px;
+    border-bottom: 1px solid var(--color-border);
+}
+
+.logo {
+    width: 100px; /* Ajuste conforme o tamanho do logo */
+    height: auto;
+    margin-bottom: 10px;
+}
+
+.header h1 {
+    color: var(--color-primary-dark);
+    margin: 5px 0;
+    font-size: 1.8em;
+}
+
+.header p {
+    color: #666;
+    font-size: 0.9em;
+}
+
+/* Estilo do Formulário */
+#cadastro-form h2 {
+    color: var(--color-button);
+    border-bottom: 2px solid var(--color-button);
+    padding-bottom: 5px;
+    margin-top: 20px;
+    margin-bottom: 15px;
+}
+
+.input-group {
+    margin-bottom: 15px;
+}
+
+.input-group label {
+    display: block;
+    margin-bottom: 5px;
+    font-weight: bold;
+    color: var(--color-text-dark);
+}
+
+.input-group input[type="text"],
+.input-group input[type="tel"],
+.input-group select {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid var(--color-border);
+    border-radius: 5px;
+    box-sizing: border-box;
+    font-size: 1em;
+}
+
+.input-group small {
+    display: block;
+    margin-top: 5px;
+    color: #6c757d; /* Cinza para textos auxiliares */
+    font-size: 0.85em;
+}
+
+/* Estilo do Botão de Envio */
+.btn-submit {
+    width: 100%;
+    padding: 12px;
+    background-color: var(--color-button);
+    color: var(--color-text-light);
+    border: none;
+    border-radius: 5px;
+    font-size: 1.1em;
+    font-weight: bold;
+    cursor: pointer;
+    margin-top: 20px;
+    transition: background-color 0.3s ease;
+}
+
+.btn-submit:hover {
+    background-color: var(--color-button-hover);
+}
+
+/* Estilo do Mapa */
+.map-container {
+    margin-top: 20px;
+    padding: 10px;
+    border: 1px solid var(--color-border);
+    border-radius: 5px;
+}
+
+#mapid {
+    border-radius: 5px;
+    margin-top: 10px;
+}
+
+/* Link de Login */
+.login-link {
+    text-align: center;
+    margin-top: 15px;
+}
+
+.login-link a {
+    color: var(--color-primary-dark);
+    text-decoration: none;
+    font-weight: bold;
+}
+
+/* Mensagens de Feedback */
+#feedback-message {
+    padding: 10px;
+    margin-top: 15px;
+    border-radius: 5px;
+    text-align: center;
+    font-weight: bold;
+    display: none;
+}
+
+#feedback-message.success {
+    background-color: var(--color-success);
+    color: var(--color-text-light);
+}
+
+#feedback-message.error {
+    background-color: var(--color-error);
+    color: var(--color-text-light);
+}
+
+/* Utilitário */
+.hidden {
+    display: none !important;
+}

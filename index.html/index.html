@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Moto Valdo Condutor - Cadastro</title>
+    
+    <link rel="manifest" href="manifest.json">
+    
+    <link rel="apple-touch-icon" href="assets/icon-152x152.png">
+    
+    <meta name="theme-color" content="#FF8C00"/>
+    
+    <link rel="stylesheet" href="css/style.css">
+    
+    <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <img src="assets/logo.png" alt="Logo Moto Valdo" class="logo">
+            <h1>Cadastro de Condutor</h1>
+            <p>Monte Alegre - Pará - Brasil</p>
+        </header>
+
+        <form id="cadastro-form">
+            <h2>Informações Pessoais</h2>
+            
+            <div class="input-group">
+                <label for="nome">Nome Completo</label>
+                <input type="text" id="nome" name="nome" required>
+            </div>
+
+            <div class="input-group">
+                <label for="cpf">CPF (somente números)</label>
+                <input type="text" id="cpf" name="cpf" maxlength="11" pattern="\d{11}" placeholder="Ex: 12345678900" required>
+            </div>
+
+            <div class="input-group">
+                <label for="whatsapp">WhatsApp (DDD + Número)</label>
+                <input type="tel" id="whatsapp" name="whatsapp" pattern="\(\d{2}\)\s?\d{4,5}-?\d{4}" placeholder="Ex: (93) 98765-4321" required>
+                <small>Aceitamos qualquer DDD e formato de número brasileiro.</small>
+            </div>
+
+            <div class="input-group">
+                <label for="endereco">Endereço Residencial Completo</label>
+                <input type="text" id="endereco" name="endereco" required>
+            </div>
+
+            <div class="input-group">
+                <label for="foto-facial">Foto Facial (Rosto visível e sem acessórios)</label>
+                <input type="file" id="foto-facial" name="foto-facial" accept="image/*" required>
+            </div>
+
+            <div class="input-group">
+                <label for="cnh-status">Possui CNH?</label>
+                <select id="cnh-status" name="cnh-status" required>
+                    <option value="">Selecione</option>
+                    <option value="sim">Sim</option>
+                    <option value="nao">Não</option>
+                </select>
+            </div>
+            
+            <div class="input-group" id="cnh-field" style="display: none;">
+                <label for="cnh-numero">Número da CNH (somente se tiver)</label>
+                <input type="text" id="cnh-numero" name="cnh-numero" placeholder="Obrigatório se possuir CNH">
+            </div>
+
+            <h2>Informações da Moto</h2>
+
+            <div class="input-group">
+                <label for="modelo-moto">Modelo da Moto</label>
+                <input type="text" id="modelo-moto" name="modelo-moto" placeholder="Ex: Honda CG 160 Fan" required>
+            </div>
+
+            <div class="input-group">
+                <label for="placa-moto">Placa da Moto (Padrão Mercosul ou Antigo)</label>
+                <input type="text" id="placa-moto" name="placa-moto" placeholder="Ex: ABC1D23 ou ABC-1234" required>
+            </div>
+
+            <div class="map-container">
+                <label>Confirmação de Localização (Será usado o GPS, mas aqui é a visualização)</label>
+                <div id="mapid" style="height: 300px;"></div>
+            </div>
+
+            <button type="submit" class="btn-submit">Cadastrar e Ir para Login</button>
+            
+            <p class="login-link">Já tem cadastro? <a href="#">Acessar Login</a></p>
+        </form>
+
+        <div id="feedback-message" class="hidden"></div>
+    </div>
+    
+    <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+    <script src="js/map.js"></script> <script src="js/app.js"></script> <script src="js/api.js"></script> <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('sw.js')
+                    .then(registration => {
+                        console.log('Service Worker registrado com sucesso:', registration.scope);
+                    })
+                    .catch(error => {
+                        console.error('Falha no registro do Service Worker:', error);
+                    });
+            });
+        }
+    </script>
+</body>
+</html>

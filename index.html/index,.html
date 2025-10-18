@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Moto Valdo Condutor - Login e Painel</title>
+    
+    <!-- Configurações PWA (Progressive Web App) -->
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#FF4500">
+    <!-- Links para ícones (utilizando os nomes dos arquivos enviados) -->
+    <link rel="apple-touch-icon" href="assets/Aple-touch-icon.png"> 
+    <link rel="icon" href="assets/Favicon.png" type="image/png">
+    
+    <!-- Link para a biblioteca Leaflet para o mapa -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+    
+    <style>
+        /* CSS Integrado: Aparência do App */
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap');
+        
+        :root {
+            --primary-color: #FF4500; /* Laranja Escuro (Cor.png) */
+            --secondary-color: #FFA500; /* Laranja */
+            --background-color: #f8f9fa;
+            --text-color: #212529;
+            --success-color: #28a745;
+            --error-color: #dc3545;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--background-color);
+            margin: 0;
+            padding: 0;
+            color: var(--text-color);
+            min-height: 100vh;
+        }
+        
+        header {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .logo-app {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            margin-right: 10px;
+            object-fit: cover;
+        }
+
+        h1 {
+            font-size: 1.5rem;
+            font-weight: 800;
+            margin: 0;
+        }
+        
+        main.container {
+            padding: 20px;
+            max-width: 500px;
+            margin: 20px auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+        }
+
+        section {
+            display: none; /* Controlado pelo JS */
+            padding: 0;
+        }
+
+        section.active {
+            display: block;
+        }
+
+        h2 {
+            font-size: 1.4rem;
+            color: var(--primary-color);
+            margin-top: 0;
+            border-bottom: 2px solid var(--secondary-color);
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            color: #555;
+        }
+
+        input[type="text"], input[type="tel"], input[type="password"], select {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 15px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            box-sizing: border-box;
+            transition: border-color 0.3s;
+        }
+
+        input:focus {
+            border-color: var(--primary-color);
+            outline: none;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-weight: 800;
+            cursor: pointer;
+            transition: background-color 0.3s, transform 0.1s;
+            box-shadow: 0 4px 8px rgba(255, 69, 0, 0.3);
+        }
+
+        button:hover {
+            background-color: var(--secondary-color);
+        }
+        
+        button:active {
+            transform: translateY(1px);
+        }
+        
+        .link-switch {
+            display: block;
+            text-align: center;
+            margin-top: 15px;
+            color: #555;
+            font-size: 0.9rem;
+            cursor: pointer;
+        }
+        
+        .link-switch a {
+            color: var(--primary-color);
+            text-decoration: none;
+            font-weight: 600;
+        }
+        
+        .mensagem {
+            padding: 10px;
+            margin-bottom: 15px;
+            border-radius: 8px;
+            text-align: center;
+            font-weight: 600;
+        }
+        
+        .mensagem.sucesso {
+            background-color: #d4edda;
+            color: var(--success-color);
+            border: 1px solid #c3e6cb;
+        }
+        
+        .mensagem.erro {
+            background-color: #f8d7da;
+            color: var(--error-color);
+            border: 1px solid #f5c6cb;
+        }
+        
+        /* Estilos do Painel do Condutor */
+        #mapa {
+            height: 300px;
+            width: 100%;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            border: 1px solid #eee;
+        }
+        
+        .status-badge {
+            display: inline-block;
+            padding: 8px 12px;
+            border-radius: 20px;
+            font-weight: 800;
+            text-transform: uppercase;
+            font-size: 0.8rem;
+            margin-bottom: 10px;
+        }
+
+        .status-badge.online {
+            background-color: var(--success-color);
+            color: white;
+        }
+
+        .status-badge.offline {
+            background-color: var(--error-color);
+            color: white;
+        }
+
+        /* Estilo para simular o Real Brasileiro (R$) */
+        .valor-real {
+            font-size: 1.2rem;
+            font-weight: 800;
+            color: var(--primary-color);
+        }
+
+        .card-stats {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .card {
+            background: #f1f1f1;
+            padding: 15px;
+            border-radius: 8px;
+            flex: 1 1 calc(50% - 10px); /* 2 colunas */
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+        }
+
+        .card p {
+            margin: 5px 0 0;
+            font-size: 0.9rem;
+            color: #666;
+        }
+
+        /* Responsividade */
+        @media (max-width: 600px) {
+            .card {
+                flex: 1 1 100%; /* 1 coluna em mobile */
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <img src="assets/Icon. 512.jpg" alt="Logo Moto Valdo" class="logo-app">
+        <h1>Moto Valdo Condutor</h1>
+    </header>
+
+    <main class="container">
+        
+        <!-- #################################### -->
+        <!-- 1. TELA DE LOGIN -->
+        <!-- #################################### -->
+        <section id="login-view" class="active">
+            <h2>Acesso do Condutor</h2>
+            <form id="form-login-condutor">
+                <div id="login-message" class="mensagem erro" style="display:none;"></div>
+
+                <label for="login-whatsapp">WhatsApp (Seu Usuário):</label>
+                <input type="tel" id="login-whatsapp" placeholder="(93) 9XXXX-XXXX" required>
+
+                <label for="login-senha">Senha:</label>
+                <input type="password" id="login-senha" required>
+                
+                <button type="submit">Entrar</button>
+                <p class="link-switch" onclick="showView('cadastro-view')">
+                    Não tem cadastro? <a href="#">Crie sua conta aqui.</a>
+                </p>
+            </form>
+        </section>
+        
+        <!-- #################################### -->
+        <!-- 2. TELA DE CADASTRO -->
+        <!-- #################################### -->
+        <section id="cadastro-view">
+            <h2>Cadastro Condutor</h2>
+            <form id="form-cadastro-condutor">
+                <div id="cadastro-message" class="mensagem sucesso" style="display:none;"></div>
+                
+                <label for="cadastro-nome">Nome Completo:</label>
+                <input type="text" id="cadastro-nome" required>
+
+                <label for="cadastro-whatsapp">WhatsApp (Obrigatório e Seguro):</label>
+                <input type="tel" id="cadastro-whatsapp" placeholder="(93) 9XXXX-XXXX" required>
+
+                <label for="cadastro-cpf">CPF:</label>
+                <input type="text" id="cadastro-cpf" required>
+                
+                <label for="cadastro-placa">Placa da Moto:</label>
+                <input type="text" id="cadastro-placa" placeholder="ABC-1234" required>
+
+                <label for="cadastro-modelo">Modelo da Moto:</label>
+                <input type="text" id="cadastro-modelo" required>
+
+                <label for="cadastro-senha">Crie uma Senha:</label>
+                <input type="password" id="cadastro-senha" required>
+                
+                <input type="hidden" id="cadastro-cidade" value="Monte Alegre - PA">
+                
+                <button type="submit">Enviar Cadastro</button>
+                <p class="link-switch" onclick="showView('login-view')">
+                    Já sou cadastrado. <a href="#">Ir para Login.</a>
+                </p>
+            </form>
+        </section>
+
+        <!-- #################################### -->
+        <!-- 3. TELA DO PAINEL DO CONDUTOR -->
+        <!-- #################################### -->
+        <section id="painel-view">
+            <h2>Bem-vindo, <span id="condutor-nome">Condutor!</span></h2>
+            
+            <!-- Controle de Status -->
+            <span id="status-condutor" class="status-badge offline">Offline</span>
+            <button id="toggle-status" onclick="toggleOnlineStatus()">Ficar Online</button>
+
+            <!-- Mapa (Leaflet) -->
+            <p>Sua Localização Atual (Monte Alegre):</p>
+            <div id="mapa"></div>
+
+            <!-- Estatísticas e Planilhas (Simulação) -->
+            <h3>Seu Desempenho</h3>
+            
+            <div class="card-stats">
+                <div class="card">
+                    <p>Faturamento Diário</p>
+                    <span class="valor-real">R$ 45,00</span>
+                </div>
+                <div class="card">
+                    <p>Corridas Realizadas</p>
+                    <span class="valor-real">8</span>
+                </div>
+                <div class="card">
+                    <p>Total Mensal (Junho)</p>
+                    <span class="valor-real">R$ 1.250,00</span>
+                </div>
+                <div class="card">
+                    <p>Distância (km)</p>
+                    <span class="valor-real">210 km</span>
+                </div>
+            </div>
+
+            <!-- Botão para Sair -->
+            <button onclick="logoutCondutor()" style="margin-top: 25px; background-color: var(--error-color);">
+                Sair
+            </button>
+        </section>
+
+        <!-- #################################### -->
+        <!-- 4. MODAL DE MENSAGEM (Opcional) -->
+        <!-- #################################### -->
+        <div id="modal-message" class="mensagem" style="display:none; margin-top: 20px;"></div>
+
+    </main>
+
+    <!-- Scripts -->
+    <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+    <script>
+        // Variáveis Globais (Configuração)
+        const BACKEND_URL = 'https://sua-api-do-painel.com.br/api'; // Substitua pela URL da sua API
+        let condutorData = null; // Dados do condutor logado
+        let mapa = null;
+        let marker = null;
+        
+        // Função para mostrar apenas uma seção por vez
+        function showView(viewId) {
+            document.querySelectorAll('section').forEach(section => {
+                section.classList.remove('active');
+            });
+            document.getElementById(viewId).classList.add('active');
+            
+            // Recarrega o mapa se for para a tela do Painel
+            if (viewId === 'painel-view') {
+                if (!mapa) {
+                    inicializarMapa();
+                } else {
+                    mapa.invalidateSize(); // Garante que o mapa aparece corretamente
+                }
+            }
+        }
+
+        // --- 1. LÓGICA DE CADASTRO ---
+        async function cadastrarCondutor(e) {
+            e.preventDefault();
+            const messageDiv = document.getElementById('cadastro-message');
+            messageDiv.style.display = 'none';
+
+            const dados = {
+                nome: document.getElementById('cadastro-nome').value,
+                whatsapp: document.getElementById('cadastro-whatsapp').value,
+                cpf: document.getElementById('cadastro-cpf').value,
+                placa: document.getElementById('cadastro-placa').value,
+                modelo: document.getElementById('cadastro-modelo').value,
+                senha: document.getElementById('cadastro-senha').value,
+                cidade: document.getElementById('cadastro-cidade').value,
+            };
+
+            // SIMULAÇÃO: No mundo real, você enviaria esses dados para o BACKEND (Node.js/API)
+            try {
+                // const response = await fetch(`${BACKEND_URL}/condutor/cadastro`, { ... });
+                // const resultado = await response.json();
+                
+                // Simulação de Sucesso e Atraso (Remova quando conectar ao Backend real)
+                await new Promise(resolve => setTimeout(resolve, 1500)); 
+                
+                messageDiv.textContent = 'Cadastro enviado com sucesso! Aguarde aprovação e faça login.';
+                messageDiv.className = 'mensagem sucesso';
+                messageDiv.style.display = 'block';
+
+                // *** REDIRECIONAMENTO CORRETO APÓS O CADASTRO ***
+                // Limpa o formulário após 2 segundos e direciona para a tela de Login
+                setTimeout(() => {
+                    document.getElementById('form-cadastro-condutor').reset();
+                    showView('login-view');
+                    document.getElementById('login-message').style.display = 'none'; // Limpa a mensagem de login, caso exista.
+                }, 2000); 
+
+            } catch (erro) {
+                messageDiv.textContent = 'Erro ao se comunicar com o servidor. Tente mais tarde.';
+                messageDiv.className = 'mensagem erro';
+                messageDiv.style.display = 'block';
+            }
+        }
+
+        // --- 2. LÓGICA DE LOGIN ---
+        async function fazerLoginCondutor(e) {
+            e.preventDefault();
+            const messageDiv = document.getElementById('login-message');
+            messageDiv.style.display = 'none';
+            
+            const whatsapp = document.getElementById('login-whatsapp').value;
+            const senha = document.getElementById('login-senha').value;
+            
+            // SIMULAÇÃO DE LOGIN (Substitua pela chamada à API real)
+            try {
+                // const response = await fetch(`${BACKEND_URL}/condutor/login`, { ... });
+                // const dados = await response.json();
+                
+                // Simulação de sucesso: Se o WhatsApp for 999999999
+                await new Promise(resolve => setTimeout(resolve, 1000));
+                
+                if (whatsapp === '999999999') {
+                    // Login Bem-sucedido: Salva um token e os dados
+                    const token = 'fake-jwt-token-valido'; 
+                    condutorData = { nome: 'Valdo da Moto', whatsapp: whatsapp }; 
+
+                    localStorage.setItem('motoValdoToken', token);
+                    localStorage.setItem('condutorNome', condutorData.nome);
+                    
+                    document.getElementById('condutor-nome').textContent = condutorData.nome;
+                    showView('painel-view');
+                } else {
+                    messageDiv.textContent = 'Credenciais inválidas. Tente WhatsApp 999999999.';
+                    messageDiv.style.display = 'block';
+                }
+            } catch (erro) {
+                messageDiv.textContent = 'Erro de conexão. Verifique sua rede.';
+                messageDiv.style.display = 'block';
+            }
+        }
+
+        // --- 3. LÓGICA DE SAIR/LOGOUT ---
+        function logoutCondutor() {
+            localStorage.removeItem('motoValdoToken');
+            localStorage.removeItem('condutorNome');
+            condutorData = null;
+            showView('login-view');
+        }
+
+        // --- 4. MAPA (Leaflet) ---
+        function inicializarMapa() {
+            // Coordenadas aproximadas de Monte Alegre, Pará, Brasil
+            const monteAlegreCoords = [-1.9961, -54.0772]; 
+            
+            mapa = L.map('mapa').setView(monteAlegreCoords, 13); // 13 é o zoom
+
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '© OpenStreetMap contributors'
+            }).addTo(mapa);
+            
+            marker = L.marker(monteAlegreCoords).addTo(mapa)
+                .bindPopup("Sua Posição Estimada (Monte Alegre)").openPopup();
+                
+            // Tenta obter a localização real (API Geolocation)
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(posicaoReal => {
+                    const latlng = [posicaoReal.coords.latitude, posicaoReal.coords.longitude];
+                    mapa.setView(latlng, 15);
+                    marker.setLatLng(latlng).bindPopup("Você está aqui!").openPopup();
+                }, (erro) => {
+                    console.warn('Erro ao obter localização real: ', erro);
+                });
+            }
+        }
+
+        // --- 5. LÓGICA DE STATUS (Online/Offline) ---
+        function toggleOnlineStatus() {
+            const badge = document.getElementById('status-condutor');
+            const button = document.getElementById('toggle-status');
+            
+            if (badge.classList.contains('offline')) {
+                // Fica Online
+                badge.textContent = 'Online';
+                badge.className = 'status-badge online';
+                button.textContent = 'Ficar Offline';
+                // Aqui você enviaria a localização em tempo real para o Painel Administrativo
+                alert('Você está ONLINE e recebendo chamadas!');
+            } else {
+                // Fica Offline
+                badge.textContent = 'Offline';
+                badge.className = 'status-badge offline';
+                button.textContent = 'Ficar Online';
+                // Aqui você pararia de enviar a localização
+                alert('Você está OFFLINE.');
+            }
+        }
+        
+        // --- INICIALIZAÇÃO E ROTEAMENTO ---
+        function verificarSessao() {
+            const token = localStorage.getItem('motoValdoToken');
+            const nome = localStorage.getItem('condutorNome');
+
+            if (token && nome) {
+                // Se houver token, o usuário está logado
+                document.getElementById('condutor-nome').textContent = nome;
+                showView('painel-view');
+            } else {
+                // Se não houver token, mostra a tela de login
+                showView('login-view');
+            }
+        }
+
+        // Escuta o envio dos formulários
+        document.getElementById('form-cadastro-condutor').addEventListener('submit', cadastrarCondutor);
+        document.getElementById('form-login-condutor').addEventListener('submit', fazerLoginCondutor);
+
+        // Inicializa o PWA
+        document.addEventListener('DOMContentLoaded', verificarSessao);
+    </script>
+    <!-- Adicione o registro do Service Worker se você criar o arquivo sw.js separadamente -->
+</body>
+</html>

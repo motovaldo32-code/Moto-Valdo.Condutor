@@ -1,0 +1,74 @@
+/*
+ * Arquivo: api.js
+ * Estrutura de integração com o Backend (Node.js + MongoDB)
+ * Define funções para Cadastro, Login, etc.
+ */
+
+// URL base do seu futuro Painel Administrativo/API
+// Exemplo: const BASE_URL = 'https://api.seudominio.com/motovaldo'; 
+const BASE_URL = 'https://api.motovaldo.com.br'; // URL Fictícia para Arquitetura
+
+/**
+ * Envia os dados do novo condutor para o servidor.
+ * @param {object} driverData - Dados detalhados do condutor.
+ * @returns {Promise<object>} - Resposta do servidor.
+ */
+async function registerDriver(driverData) {
+    console.log("Simulando envio de dados para o Painel Administrativo...");
+    console.log("Dados a serem enviados:", driverData);
+
+    // Estrutura de integração com o Backend (Node.js/MongoDB)
+    // No ambiente real, você faria algo assim:
+    /*
+    try {
+        const response = await fetch(`${BASE_URL}/condutor/cadastro`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify(driverData)
+        });
+
+        if (!response.ok) {
+            const errorData = await response.json();
+            throw new Error(errorData.message || 'Falha no servidor ao cadastrar.');
+        }
+
+        return await response.json();
+
+    } catch (error) {
+        console.error("Erro na API de Cadastro:", error);
+        throw error; // Repassa o erro para o app.js
+    }
+    */
+    
+    // SIMULAÇÃO DE SUCESSO DO BACKEND:
+    return new Promise((resolve) => {
+        setTimeout(() => {
+            if (driverData.nome.toLowerCase().includes('erro')) {
+                 // Simula um erro do servidor para testes
+                reject(new Error("Erro de validação no CPF ou placa."));
+            } else {
+                // Simula uma resposta de sucesso do servidor
+                resolve({ 
+                    success: true, 
+                    message: "Condutor cadastrado com sucesso! ID: " + Date.now(),
+                    redirect: "/login" 
+                });
+            }
+        }, 1500); // Simula o tempo de resposta da rede
+    });
+}
+
+/**
+ * Função mock (simulada) para Login.
+ */
+function loginDriver(cpf, senha) {
+    // Esta função será implementada quando a tela de login for criada.
+    console.log(`Simulando login para CPF: ${cpf}`);
+    // Estrutura: fetch(`${BASE_URL}/condutor/login`, { ... })
+}
+
+// Exporta as funções para serem usadas no app.js
+window.registerDriver = registerDriver;
+window.loginDriver = loginDriver;

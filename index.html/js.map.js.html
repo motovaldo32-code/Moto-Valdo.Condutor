@@ -1,0 +1,76 @@
+/*
+ * Arquivo: map.js
+ * Funções para integração com Leaflet/OpenStreetMap.
+ * Responsável por inicializar o mapa e capturar a localização.
+ */
+
+document.addEventListener('DOMContentLoaded', () => {
+    // Verifica se o elemento do mapa existe no HTML
+    const mapElement = document.getElementById('mapid');
+    if (!mapElement) return;
+
+    // Inicializa o mapa (Ponto inicial em Monte Alegre - Pará - Brasil)
+    // Coordenadas aproximadas de Monte Alegre: -1.9961, -54.0625
+    const initialLat = -1.9961;
+    const initialLon = -54.0625;
+    const initialZoom = 13;
+
+    const map = L.map('mapid').setView([initialLat, initialLon], initialZoom);
+
+    // Adiciona o tile layer do OpenStreetMap
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+    }).addTo(map);
+
+    let marker = L.marker([initialLat, initialLon]).addTo(map)
+        .bindPopup("Sua localização inicial (pode ser ajustada pelo GPS).").openPopup();
+
+    // Objeto global para armazenar a localização e ser acessado pelo app.js
+    window.motoValdoMapData = {
+        currentLocation: {
+            lat: initialLat,
+            lon: initialLon,
+            source: 'Default'
+        }
+    };
+
+    // Tenta obter a localização real do usuário via Geolocation API
+    if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(
+            (position) => {
+                const lat = position.coords.latitude;
+                const lon = position.coords.longitude;
+
+                // Atualiza o mapa para a localização do usuário
+                map.setView([lat, lon], 15);
+                marker.setLatLng([lat, lon])
+                    .bindPopup("Sua Localização Atual (via GPS).").openPopup();
+                
+                // Atualiza o dado global
+                window.motoValdoMapData.currentLocation = {
+                    lat: lat,
+                    lon: lon,
+                    source: 'GPS'
+                };
+
+                console.log("Localização capturada via GPS.");
+            },
+            (error) => {
+                console.warn('Erro ao obter localização (usando localização padrão):', error.message);
+            }
+        );
+    } else {
+        console.log("Geolocalização não suportada pelo navegador.");
+    }
+
+    // Adiciona um listener para permitir que o usuário mova o marcador
+    map.on('click', function(e) {
+        marker.setLatLng(e.latlng);
+        window.motoValdoMapData.currentLocation = {
+            lat: e.latlng.lat,
+            lon: e.latlng.lng,
+            source: 'Manual'
+        };
+        marker.bindPopup("Localização Manualmente Selecionada.").openPopup();
+    });
+});

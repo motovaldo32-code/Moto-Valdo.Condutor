@@ -1,0 +1,86 @@
+/*
+ * Arquivo: app.js
+ * Lógica da Interface do PWA Moto Valdo Condutor
+ * Inclui validação do formulário e manipulação de elementos.
+ */
+
+document.addEventListener('DOMContentLoaded', () => {
+    const form = document.getElementById('cadastro-form');
+    const cnhStatus = document.getElementById('cnh-status');
+    const cnhField = document.getElementById('cnh-field');
+    const cnhInput = document.getElementById('cnh-numero');
+    const feedbackMessage = document.getElementById('feedback-message');
+
+    // 1. Lógica Condicional da CNH
+    cnhStatus.addEventListener('change', () => {
+        if (cnhStatus.value === 'sim') {
+            cnhField.style.display = 'block';
+            cnhInput.setAttribute('required', 'required');
+        } else {
+            cnhField.style.display = 'none';
+            cnhInput.removeAttribute('required');
+            cnhInput.value = ''; // Limpa o campo se não for usar CNH
+        }
+    });
+
+    // 2. Manipulador de Envio do Formulário
+    form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+
+        // Limpa mensagens anteriores
+        feedbackMessage.classList.add('hidden');
+        feedbackMessage.textContent = '';
+        feedbackMessage.classList.remove('success', 'error');
+
+        // Coleta os dados do formulário
+        const formData = {
+            nome: document.getElementById('nome').value,
+            cpf: document.getElementById('cpf').value,
+            whatsapp: document.getElementById('whatsapp').value,
+            endereco: document.getElementById('endereco').value,
+            cnhStatus: cnhStatus.value,
+            cnhNumero: cnhInput.value,
+            modeloMoto: document.getElementById('modelo-moto').value,
+            placaMoto: document.getElementById('placa-moto').value,
+            // A foto facial será tratada em uma integração real, aqui apenas simulamos a coleta.
+            // Para o Backend, você enviará o arquivo ou um link para ele.
+            // A localização do mapa (latitude/longitude) virá do map.js
+            localizacaoInicial: window.motoValdoMapData ? window.motoValdoMapData.currentLocation : 'Não Capturada',
+        };
+        
+        // Simulação de validação (além do HTML5 required)
+        if (formData.cnhStatus === 'sim' && !formData.cnhNumero) {
+            showFeedback('Por favor, insira o número da CNH.', 'error');
+            return;
+        }
+
+        // 3. Simulação de Chamada à API
+        try {
+            // Chama a função de API (que será desenvolvida em api.js)
+            const response = await registerDriver(formData); 
+            
+            // Sucesso na simulação (ou no retorno real da API)
+            showFeedback('Cadastro concluído com sucesso! Você será redirecionado para o Login.', 'success');
+            
+            // 4. Redirecionamento para Login após 3 segundos (como solicitado)
+            setTimeout(() => {
+                // Em um PWA real, você redirecionaria para a página de login
+                // Ex: window.location.href = 'login.html';
+                console.log("Redirecionando para a tela de Login...");
+                alert("Redirecionamento Simulando: Login Bem-Sucedido! (Próxima tela seria o painel do condutor)");
+                // Aqui você pode simular a abertura do painel do condutor
+            }, 3000);
+
+        } catch (error) {
+            // Tratamento de Erro (Erro de rede ou erro retornado pelo Backend)
+            showFeedback(`Erro ao cadastrar: ${error.message || 'Verifique sua conexão ou tente novamente.'}`, 'error');
+        }
+    });
+
+    // 5. Função para exibir feedback na tela
+    function showFeedback(message, type) {
+        feedbackMessage.textContent = message;
+        feedbackMessage.classList.remove('hidden');
+        feedbackMessage.classList.add(type);
+    }
+});
